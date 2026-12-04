@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DaniiAI - Advanced AI Workspace</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 h-screen flex flex-col font-sans">
+
+    <!-- Header Navigation -->
+    <header class="h-16 border-b border-gray-800 bg-gray-900/50 flex items-center justify-between px-6 backdrop-blur">
+        <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/30">
+                D
+            </div>
+            <div>
+                <h1 class="font-bold text-lg leading-none bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">DaniiAI</h1>
+                <span class="text-xs text-gray-400">Pro Edition</span>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-4">
+            <div id="trialBadge" class="text-xs px-3 py-1.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800 font-medium">
+                Checking Access...
+            </div>
+            <button onclick="openSettingsModal()" class="text-gray-400 hover:text-white transition p-2 rounded-lg hover:bg-gray-800">
+                <i class="fa-solid fa-gear text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- Sidebar (History/Info) -->
+        <aside class="w-64 border-r border-gray-800 bg-gray-900/30 p-4 hidden md:flex flex-col justify-between">
+            <div class="space-y-4">
+                <button onclick="clearChat()" class="w-full py-2.5 px-4 bg-gray-800 hover:bg-gray-700 transition rounded-xl text-sm font-medium flex items-center justify-center space-x-2 border border-gray-700">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>New Chat</span>
+                </button>
+                <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2">Status</div>
+                <div class="p-3 bg-gray-900/80 rounded-xl border border-gray-800 text-xs space-y-2">
+                    <div class="flex justify-between text-gray-400">
+                        <span>Engine:</span>
+                        <span class="text-indigo-400 font-mono">Llama 3 (Groq)</span>
+                    </div>
+                    <div class="flex justify-between text-gray-400">
+                        <span>Plan Status:</span>
+                        <span id="sidebarStatus" class="text-emerald-400 font-semibold">Active</span>
+                    </div>
+                </div>
+            </div>
+            <div class="text-xs text-gray-600 text-center">
+                Powered by DaniiAI System
+            </div>
+        </aside>
+
+        <!-- Chat Output Area -->
+        <main class="flex-1 flex flex-col justify-between bg-gray-950 relative">
+            <div id="chatBox" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 chat-scroll">
+                <div class="flex items-start space-x-3 max-w-3xl mx-auto">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shrink-0 font-bold text-sm">
+                        D
+                    </div>
+                    <div class="bg-gray-900 p-4 rounded-2xl border border-gray-800 text-sm text-gray-200 shadow-sm leading-relaxed">
+                        Welcome to <strong>DaniiAI</strong>! How can I assist you today?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Box Area -->
+            <div class="p-4 border-t border-gray-800 bg-gray-900/50 backdrop-blur">
+                <form id="chatForm" onsubmit="handleSend(event)" class="max-w-3xl mx-auto relative flex items-center">
+                    <textarea 
+                        id="userInput" 
+                        rows="1" 
+                        placeholder="Ask DaniiAI anything..." 
+                        class="w-full bg-gray-900 border border-gray-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-2xl py-3.5 pl-4 pr-12 text-sm text-gray-100 placeholder-gray-500 resize-none outline-none transition"
+                        onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); handleSend(event); }"
+                    ></textarea>
+                    <button type="submit" id="sendBtn" class="absolute right-2.5 p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition disabled:opacity-50">
+                        <i class="fa-solid fa-arrow-up text-sm"></i>
+                    </button>
+                </form>
+                <div class="text-[11px] text-gray-500 text-center mt-2">DaniiAI standard model engine</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Payment Required Overlay (Triggers after 3-day trial expiry) -->
+    <div id="paymentModal" class="fixed inset-0 bg-gray-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl text-center">
+            <div class="w-12 h-12 bg-indigo-900/50 text-indigo-400 border border-indigo-800 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-white">Trial Expired</h3>
+                <p class="text-xs text-gray-400 mt-1">Your 3-day full access trial for DaniiAI has ended. Upgrade to continue.</p>
+            </div>
+
+            <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 text-left space-y-3 text-xs">
+                <div class="flex justify-between items-center border-b border-gray-800 pb-2">
+                    <span class="text-gray-400">Subscription Fee:</span>
+                    <span class="font-bold text-emerald-400 text-sm">$1.00 USD / Month (PKR 280)</span>
+                </div>
+                <div class="space-y-1">
+                    <span class="text-gray-400 font-semibold">Payment Details (Manual Transfer):</span>
+                    <p class="text-gray-300">EasyPaisa / JazzCash: <strong class="text-indigo-400">03XX-XXXXXXX</strong></p>
+                    <p class="text-gray-300">Account Title: <strong>DaniiAI Services</strong></p>
+                </div>
+            </div>
+
+            <form onsubmit="submitPaymentVerification(event)" class="space-y-3 text-left">
+                <div>
+                    <label class="text-xs text-gray-400 block mb-1">Transaction ID (TrxID) / Reference Number</label>
+                    <input type="text" id="trxInput" required placeholder="e.g. 9821345123" class="w-full bg-gray-950 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-100 focus:border-indigo-500 outline-none">
+                </div>
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 transition rounded-xl text-xs font-semibold text-white shadow-lg shadow-indigo-600/30">
+                    Submit Verification Request
+                </button>
+            </form>
+            <div class="text-[10px] text-gray-500">Verification takes up to 1-6 hours after TrxID submission.</div>
+        </div>
+    </div>
+
+    <!-- Settings & API Config Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-gray-950/80 backdrop-blur-sm z-40 flex items-center justify-center p-4 hidden">
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                <h3 class="font-bold text-white text-sm">System Settings</h3>
+                <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs text-gray-400 block mb-1">Groq API Key</label>
+                    <input type="password" id="apiKeyInput" placeholder="gsk_..." class="w-full bg-gray-950 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-100 focus:border-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="text-xs text-gray-400 block mb-1">Admin Access Code (Bypass)</label>
+                    <input type="password" id="adminCodeInput" placeholder="Enter Owner Admin Key" class="w-full bg-gray-950 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-100 focus:border-indigo-500 outline-none">
+                </div>
+            </div>
+            <button onclick="saveSettings()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 transition rounded-xl text-xs font-semibold text-white">
+                Save & Apply Settings
+            </button>
+        </div>
+    </div>
+
+    <!-- Logic & Functionality -->
+    <script>
+        const GROQ_MODEL = "llama-3.3-70b-versatile";
+        let userApiKey = localStorage.getItem("danii_groq_key") || "";
+        let trialStart = localStorage.getItem("danii_trial_start");
+        let isApproved = localStorage.getItem("danii_approved") === "true";
+
+        // Initialize App & Access Check
+        window.onload = function() {
+            checkAccessControl();
+        };
+
+        function checkAccessControl() {
+            if (!trialStart) {
+                trialStart = Date.now();
+                localStorage.setItem("danii_trial_start", trialStart);
+            }
+
+            const now = Date.now();
+            const daysPassed = (now - parseInt(trialStart)) / (1000 * 60 * 60 * 24);
+
+            const badge = document.getElementById("trialBadge");
+            const sidebarStatus = document.getElementById("sidebarStatus");
+
+            if (isApproved) {
+                badge.innerText = "Pro Plan Active ($1/mo)";
+                badge.className = "text-xs px-3 py-1.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 font-medium";
+                sidebarStatus.innerText = "Verified Pro";
+                sidebarStatus.className = "text-emerald-400 font-semibold";
+                document.getElementById("paymentModal").classList.add("hidden");
+                return;
+            }
+
+            if (daysPassed <= 3) {
+                const hoursLeft = Math.ceil((3 - daysPassed) * 24);
+                badge.innerText = `Trial: ${hoursLeft} Hours Remaining`;
+                sidebarStatus.innerText = "Free Trial";
+            } else {
+                badge.innerText = "Trial Expired";
+                badge.className = "text-xs px-3 py-1.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-medium";
+                sidebarStatus.innerText = "Expired";
+                sidebarStatus.className = "text-rose-400 font-semibold";
+                document.getElementById("paymentModal").classList.remove("hidden");
+            }
+        }
+
+        function submitPaymentVerification(e) {
+            e.preventDefault();
+            const trx = document.getElementById("trxInput").value.trim();
+            if (trx) {
+                alert(`Thank you! TrxID ${trx} submitted successfully. Your request is pending manual approval.`);
+                document.getElementById("trxInput").value = "";
+            }
+        }
+
+        function openSettingsModal() {
+            document.getElementById("apiKeyInput").value = userApiKey;
+            document.getElementById("settingsModal").classList.remove("hidden");
+        }
+
+        function closeSettingsModal() {
+            document.getElementById("settingsModal").classList.add("hidden");
+        }
+
+        function saveSettings() {
+            const key = document.getElementById("apiKeyInput").value.trim();
+            const adminCode = document.getElementById("adminCodeInput").value.trim();
+
+            if (key) {
+                userApiKey = key;
+                localStorage.setItem("danii_groq_key", key);
+            }
+
+            // Simple Admin Code to bypass payment lock
+            if (adminCode === "danii2026") {
+                localStorage.setItem("danii_approved", "true");
+                isApproved = true;
+                alert("Admin approval code accepted! Subscription unlocked.");
+            }
+
+            closeSettingsModal();
+            checkAccessControl();
+        }
+
+        async function handleSend(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById("userInput");
+            const query = inputEl.value.trim();
+
+            if (!query) return;
+
+            if (!userApiKey) {
+                alert("Please click the Settings gear icon (top right) and enter your Groq API Key to enable AI responses.");
+                openSettingsModal();
+                return;
+            }
+
+            // Append User Message
+            appendMessage("user", query);
+            inputEl.value = "";
+
+            // Placeholder AI Response
+            const aiMsgId = appendMessage("ai", "Thinking...");
+
+            try {
+                const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${userApiKey}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        model: GROQ_MODEL,
+                        messages: [
+                            { role: "system", content: "You are DaniiAI, a high-performance, helpful AI assistant built by Danii." },
+                            { role: "user", content: query }
+                        ]
+                    })
+                });
+
+                const data = await response.json();
+                if (data.choices && data.choices.length > 0) {
+                    updateMessage(aiMsgId, data.choices[0].message.content);
+                } else {
+                    updateMessage(aiMsgId, "Error: Unable to fetch response from Groq API.");
+                }
+            } catch (err) {
+                updateMessage(aiMsgId, "API Error: Please verify your Groq API key in Settings.");
+            }
+        }
+
+        function appendMessage(sender, text) {
+            const chatBox = document.getElementById("chatBox");
+            const msgId = "msg-" + Date.now();
+
+            const isUser = sender === "user";
+            const avatar = isUser ? "U" : "D";
+            const bgClass = isUser ? "bg-indigo-900/40 border-indigo-800/50" : "bg-gray-900 border-gray-800";
+            const avatarBg = isUser ? "bg-purple-600" : "bg-indigo-600";
+
+            const html = `
+                <div id="${msgId}" class="flex items-start space-x-3 max-w-3xl mx-auto">
+                    <div class="w-8 h-8 rounded-lg ${avatarBg} flex items-center justify-center text-white shrink-0 font-bold text-sm">
+                        ${avatar}
+                    </div>
+                    <div class="${bgClass} p-4 rounded-2xl border text-sm text-gray-200 shadow-sm leading-relaxed flex-1">
+                        ${text}
+                    </div>
+                </div>
+            `;
+
+            chatBox.insertAdjacentHTML("beforeend", html);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return msgId;
+        }
+
+        function updateMessage(id, text) {
+            const el = document.getElementById(id);
+            if (el) {
+                const contentDiv = el.querySelector("div:nth-child(2)");
+                contentDiv.innerText = text;
+            }
+        }
+
+        function clearChat() {
+            document.getElementById("chatBox").innerHTML = "";
+        }
+    </script>
+</body>
+</html>
