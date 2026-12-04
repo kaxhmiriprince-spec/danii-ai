@@ -3,44 +3,219 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>DaniiAI</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #090d16; color: #e5e7eb; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #111827; border-bottom: 1px solid #1f2937; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 20px; color: #34d399; }
+    .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #1f2937; color: #d1d5db; }
+    .badge.admin { background: #064e3b; color: #6ee7b7; border: 1px solid #059669; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select { background: #090d16; color: #f9fafb; border: 1px solid #374151; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+    input:focus, select:focus { outline: none; border-color: #10b981; }
+    button { background: #059669; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #10b981; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    main { flex: 1; max-width: 900px; width: 100%; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .msg { max-width: 82%; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: #059669; color: #fff; }
+    .msg.bot { align-self: flex-start; background: #111827; border: 1px solid #1f2937; color: #e5e7eb; }
+    .msg.err { align-self: flex-start; background: #450a0a; border: 1px solid #dc2626; color: #fecaca; }
+    .meta { display: block; font-size: 11px; opacity: 0.75; margin-bottom: 4px; }
+    footer { background: #111827; border-top: 1px solid #1f2937; padding: 12px 16px; }
+    form { max-width: 900px; margin: 0 auto; display: flex; gap: 8px; }
+    #promptInput { flex: 1; padding: 10px 14px; font-size: 14px; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <h1 class="text-xl font-bold text-emerald-400">DaniiAI</h1>
-      <span id="statusBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Trial Active</span>
+<body>
+  <header>
+    <div class="brand">
+      <h1>DaniiAI</h1>
+      <span id="statusBadge" class="badge">Trial Active</span>
+      <select id="brainSelect" title="AI Brain / Model">
+        <option value="llama-3.1-8b-instant">Brain 1: Instant (8B)</option>
+        <option value="llama-3.3-70b-versatile">Brain 2: Deep (70B)</option>
+        <option value="gemma2-9b-it">Brain 3: Reasoning (Gemma2)</option>
+        <option value="mixtral-8x7b-32768">Brain 4: Mixtral (MoE)</option>
+      </select>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 text-sm">
-      <input
-        id="apiKeyInput"
-        type="password"
-        placeholder="Groq API Key (gsk_...)"
-        class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
-      />
-      <input
-        id="adminCodeInput"
-        type="password"
-        placeholder="Admin Code"
-        class="w-32 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
-      />
-      <button
-        id="saveBtn"
-        type="button"
-        class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-3.5 py-1.5 rounded-lg transition"
-      >
-        Save
-      </button>
+    <div class="controls">
+      <input id="apiKeyInput" type="password" placeholder="Groq API Key (gsk_...)" />
+      <input id="adminCodeInput" type="password" placeholder="Admin Code" style="width: 125px;" />
+      <button id="saveBtn" type="button">Save</button>
     </div>
   </header>
 
-  <main id="chatContainer" class="flex-1 max-w-4xl w-full mx-auto p-4 space-y-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-sm text-slate-300">
-      Apni <span class="text-emerald-400 font-medium">Groq API Key (gsk_...)</span> upar enter karke <span class="font-medium text-white">Save</span> dabayein, ya admin bypass ke liye <span class="font-mono text-emerald-400">danii2026</span> darj karein.
+  <main id="chatContainer">
+    <div class="msg bot">
+      <span class="meta">DaniiAI</span>Apni Groq API Key (gsk_...) aur Admin Code (danii2026) daal kar Save dabayein. Upar se koi bhi Brain chunein aur neeche apna sawal likhein.
     </div>
   </main>
 
-  <footer class="border-t border-slate-800 bg-slate-900/80 p-4">
-    <form id="chatForm" class="max-w-4xl w-full mx-auto flex gap-
+  <footer>
+    <form id="chatForm">
+      <input id="promptInput" type="text" placeholder="Apna sawal / message yahan likhein..." required />
+      <button id="sendBtn" type="submit">Ask</button>
+    </form>
+  </footer>
+
+  <script>
+    const ADMIN_CODE = 'danii2026';
+    const TRIAL_DAYS = 3;
+    const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
+
+    const KEYS = {
+      apiKey: 'danii_groq_api_key',
+      admin: 'danii_admin_unlocked',
+      trial: 'danii_trial_start',
+      brain: 'danii_selected_brain'
+    };
+
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const adminCodeInput = document.getElementById('adminCodeInput');
+    const brainSelect = document.getElementById('brainSelect');
+    const saveBtn = document.getElementById('saveBtn');
+    const statusBadge = document.getElementById('statusBadge');
+    const chatContainer = document.getElementById('chatContainer');
+    const chatForm = document.getElementById('chatForm');
+    const promptInput = document.getElementById('promptInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    const messages = [
+      { role: 'system', content: 'You are DaniiAI, a clear, practical, and helpful assistant.' }
+    ];
+
+    if (!localStorage.getItem(KEYS.trial)) {
+      localStorage.setItem(KEYS.trial, String(Date.now()));
+    }
+
+    function isTrialExpired() {
+      const start = Number(localStorage.getItem(KEYS.trial) || Date.now());
+      return ((Date.now() - start) / (1000 * 60 * 60 * 24)) > TRIAL_DAYS;
+    }
+
+    function isAdmin() {
+      return localStorage.getItem(KEYS.admin) === 'true';
+    }
+
+    function renderBadge() {
+      if (isAdmin()) {
+        statusBadge.textContent = 'Admin Unlocked';
+        statusBadge.className = 'badge admin';
+      } else if (isTrialExpired()) {
+        statusBadge.textContent = 'Trial Expired';
+        statusBadge.className = 'badge';
+      } else {
+        statusBadge.textContent = '3-Day Trial Active';
+        statusBadge.className = 'badge';
+      }
+    }
+
+    function addMsg(type, text, label = '') {
+      const div = document.createElement('div');
+      div.className = `msg ${type}`;
+      if (label) {
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        meta.textContent = label;
+        div.appendChild(meta);
+      }
+      div.appendChild(document.createTextNode(text));
+      chatContainer.appendChild(div);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    apiKeyInput.value = localStorage.getItem(KEYS.apiKey) || '';
+    if (isAdmin()) adminCodeInput.value = ADMIN_CODE;
+    const savedBrain = localStorage.getItem(KEYS.brain);
+    if (savedBrain && Array.from(brainSelect.options).some(o => o.value === savedBrain)) {
+      brainSelect.value = savedBrain;
+    }
+    renderBadge();
+
+    brainSelect.addEventListener('change', () => {
+      localStorage.setItem(KEYS.brain, brainSelect.value);
+      const brainName = brainSelect.options[brainSelect.selectedIndex].text;
+      addMsg('bot', `Brain switch ho gaya: ${brainName}`, 'System');
+    });
+
+    saveBtn.addEventListener('click', () => {
+      const key = apiKeyInput.value.trim();
+      const code = adminCodeInput.value.trim();
+
+      if (key) localStorage.setItem(KEYS.apiKey, key);
+      else localStorage.removeItem(KEYS.apiKey);
+
+      localStorage.setItem(KEYS.brain, brainSelect.value);
+
+      let codeNote = isAdmin() ? 'Admin Unlocked' : 'Trial mode';
+      if (code === ADMIN_CODE) {
+        localStorage.setItem(KEYS.admin, 'true');
+        codeNote = 'Admin Unlocked';
+      } else if (code !== '') {
+        localStorage.removeItem(KEYS.admin);
+        codeNote = 'Galat admin code';
+      }
+
+      renderBadge();
+      addMsg(code !== '' && code !== ADMIN_CODE ? 'err' : 'bot', `${key ? 'API Key saved' : 'API Key empty'} | ${codeNote}`, 'System');
+    });
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = promptInput.value.trim();
+      if (!text) return;
+
+      if (!isAdmin() && isTrialExpired()) {
+        addMsg('err', '3-day trial khatam ho gaya hai. Admin code danii2026 likh kar Save dabayein.', 'Error');
+        return;
+      }
+
+      const key = (localStorage.getItem(KEYS.apiKey) || apiKeyInput.value).trim();
+      if (!key || !key.startsWith('gsk_')) {
+        addMsg('err', 'Valid Groq API key (gsk_...) likh kar Save dabayein.', 'Error');
+        return;
+      }
+
+      const selectedModel = brainSelect.value;
+      const selectedLabel = brainSelect.options[brainSelect.selectedIndex].text;
+
+      addMsg('user', text, 'You');
+      messages.push({ role: 'user', content: text });
+      promptInput.value = '';
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch(GROQ_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model: selectedModel,
+            messages,
+            temperature: 0.7
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        const reply = data?.choices?.[0]?.message?.content?.trim();
+        if (!reply) throw new Error('Empty response from model');
+        messages.push({ role: 'assistant', content: reply });
+        addMsg('bot', reply, selectedLabel);
+      } catch (err) {
+        messages.pop();
+        addMsg('err', `Unable to fetch response from Groq API (${err.message || 'Network error'})`, selectedLabel);
+      } finally {
+        sendBtn.disabled = false;
+        promptInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
